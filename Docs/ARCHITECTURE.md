@@ -74,4 +74,18 @@ UnrealEditor.exe Ballast.uproject -ExecCmds=ModelContextProtocol.StartServer
 
 Without it the editor runs fine but nothing on port 8000 answers.
 
+**No enum assets.** `UserDefinedEnum` cannot be created through the automation layer, so `AttackState` and the attack `Kind` are plain integers with fixed, documented constants:
+
+| AttackState | | Kind | |
+| --- | --- | --- | --- |
+| 0 | Idle | 1 | Light |
+| 1 | Windup | 2 | Heavy |
+| 2 | Active | 3 | Special |
+| 3 | Recovery | | |
+| 4 | Stagger | | |
+
+If a real enum is ever added by hand, the integer variables can be retyped and the `switch`/comparison sites follow.
+
+**`IsValid` ends the branch it sits in.** In the graph DSL a multi-exec node terminates the enclosing exec flow, so no statement may follow an `IsValid` at the same level - everything after it has to move inside its continuation, or before it. This is why `BP_BossCharacter`'s BeginPlay does its mesh swap last.
+
 **Instanced sub-objects cannot be authored through `set_properties`.** Passing a class path for an instanced property creates the array slot but leaves the object null. This is why `IA_Move` and `IA_MoveLeft` exist as two separate input actions instead of one axis with a Negate modifier on the A key: the modifier silently would not instantiate, and a movement axis that only moves right is worse than one extra asset. `MoveLeftAlongPlane` on the character applies the sign instead. If the modifier is ever added by hand in the editor, the second action and wrapper can both go.
