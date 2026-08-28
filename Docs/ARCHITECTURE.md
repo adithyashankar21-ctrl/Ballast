@@ -59,3 +59,19 @@ Once Act 1 exists, each further act is: a boss data asset, a weapon data asset, 
 Budget: engine baseline 600 MB, characters and weapons 80 MB, environments 250 MB, VFX 40 MB, Chaos geometry collections 60 MB, audio 250 MB, comic panels and UI 100 MB. Roughly 1.4 GB against a 2 GB ceiling.
 
 Audio is the highest-risk bucket: mono for all SFX, compression quality 40 to 50, stream caching on for music. Geometry Collections are the second: fracture at most four or five hero props for the entire game and swap pre-broken static meshes everywhere else, which is visually identical during a 0.3 second impact.
+
+---
+
+## Editor automation notes
+
+Two things about driving this project through the Unreal MCP layer, both learned the hard way:
+
+**Start the editor with the server flag.** The MCP HTTP listener does not start on its own. Launch with:
+
+```
+UnrealEditor.exe Ballast.uproject -ExecCmds=ModelContextProtocol.StartServer
+```
+
+Without it the editor runs fine but nothing on port 8000 answers.
+
+**Instanced sub-objects cannot be authored through `set_properties`.** Passing a class path for an instanced property creates the array slot but leaves the object null. This is why `IA_Move` and `IA_MoveLeft` exist as two separate input actions instead of one axis with a Negate modifier on the A key: the modifier silently would not instantiate, and a movement axis that only moves right is worse than one extra asset. `MoveLeftAlongPlane` on the character applies the sign instead. If the modifier is ever added by hand in the editor, the second action and wrapper can both go.
