@@ -1,0 +1,14 @@
+# Unreal generated
+Binaries/
+Build/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.suo
+*.opendb
+*.VC.db
+# Packaged output
+Builds/
